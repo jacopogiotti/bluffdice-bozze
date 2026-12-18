@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>BluffDice, bozza home 1: il tavolo dall'alto</title>
+<!-- Solo per la bozza: i caratteri arrivano da Google Fonts. Nel gioco vero andrebbero ospitati sul sito. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+  .apertura { margin-top: 14px; display: grid; gap: 14px; }
+  .scena { display: grid; justify-items: center; gap: 6px; }
+
+  /* Il tavolo visto dall'alto. Tutte le misure sono centesimi del lato (--u). */
+  .tavolo {
+    --lato: min(84vw, 330px); --u: calc(var(--lato) / 100);
+    position: relative; width: var(--lato); aspect-ratio: 1; border-radius: 50%; background: var(--viola);
+    box-shadow: inset 0 0 0 calc(var(--u) * 1.6) var(--viola-scuro);
+  }
+  .posto { position: absolute; width: calc(var(--u) * 24); aspect-ratio: 1; transform: translate(-50%, -50%); display: grid; place-items: center; }
+  .posto.n { left: 50%; top: 21%; --fx: 0; --fy: -1; }
+  .posto.e { left: 79%; top: 50%; --fx: 1; --fy: 0; }
+  .posto.s { left: 50%; top: 79%; --fx: 0; --fy: 1; }
+  .posto.o { left: 21%; top: 50%; --fx: -1; --fy: 0; }
+
+  .mano { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * .8); }
+  .mano .dado { --d: calc(var(--u) * 7.4); transition: opacity .3s, transform .3s cubic-bezier(.34, 1.56, .64, 1); }
+  .mano .dado.spento { opacity: .22; }
+  .mano .dado.contato { transform: scale(1.22); }
+  .mano .dado.perso { transform: scale(0); opacity: 0; }
+
+  /* Il bicchiere capovolto visto da sopra: il bordo largo sotto, il fondo sopra. */
+  .coppa {
+    position: absolute; inset: 0; border-radius: 50%; background: var(--cuoio-scuro);
+    transition: transform .55s cubic-bezier(.5, 0, .2, 1), opacity .45s, box-shadow .2s;
+  }
+  .coppa::before { content: ""; position: absolute; inset: 15%; border-radius: 50%; background: var(--cuoio); }
+  .coppa::after { content: ""; position: absolute; inset: 7%; border-radius: 50%; border: calc(var(--u) * .55) dashed rgba(246, 238, 223, .75); }
+  .scuote .coppa { animation: scuoti .34s linear 3; }
+  @keyframes scuoti {
+    25% { transform: translate(calc(var(--u) * -1.6), calc(var(--u) * .8)) rotate(-8deg); }
+    75% { transform: translate(calc(var(--u) * 1.6), calc(var(--u) * -.8)) rotate(8deg); }
+  }
+  .posto.sbircia .coppa { transform: translateX(96%); }
+  .posto.parla .coppa { box-shadow: 0 0 0 calc(var(--u) * 1.3) var(--osso); }
+  .tavolo.scoperto .posto .coppa { transform: translate(calc(var(--fx) * 90%), calc(var(--fy) * 90%)) scale(.7); opacity: 0; }
+
+  /* Il centro: la puntata, il grido, il conto. */
+  .centro { position: absolute; inset: 33%; display: grid; place-items: center; text-align: center; }
+  .centro > * { grid-area: 1 / 1; opacity: 0; transform: scale(.6); transition: opacity .15s, transform .28s cubic-bezier(.34, 1.56, .64, 1); }
+  .centro > .su { opacity: 1; transform: none; }
+  .puntata { display: flex; align-items: center; gap: calc(var(--u) * 1.6); font-weight: 800; font-variation-settings: "wdth" 75; line-height: 1; }
+  .puntata b { font-size: calc(var(--u) * 17); }
+  .puntata span { font-size: calc(var(--u) * 7); }
+  .puntata .dado { --d: calc(var(--u) * 11.5); }
+  .grido { font-weight: 800; font-variation-settings: "wdth" 75; font-size: calc(var(--u) * 10.5); line-height: 1; color: var(--melanzana); background: var(--osso); padding: calc(var(--u) * 2) calc(var(--u) * 3.4); border-radius: calc(var(--u) * 3); white-space: nowrap; }
+  .grido.su { transform: rotate(-6deg); }
+  .conto { font-weight: 800; font-variation-settings: "wdth" 75; font-size: calc(var(--u) * 26); line-height: .8; }
+
+  /* pulsanti: prima il tutorial, poi quello pieno, poi due righe uguali */
+  .azioni { display: grid; gap: 12px; }
+  .azioni .pieno { padding: 17px 18px; }
+  .azioni .pieno b { font-size: 23px; }
+  .piede { margin-top: 14px; display: flex; gap: 22px; }
+
+  /* Telefoni: il tavolo non supera una parte dell'altezza visibile, così i pulsanti restano nella prima schermata. */
+  @supports (height: 1svh) { @media (max-width: 899px) { .tavolo { --lato: min(84vw, 330px, 40svh); } } }
+  @media (max-width: 899px) and (max-height: 720px) {
+    .apertura { margin-top: 6px; gap: 10px; }
+    h1 { font-size: clamp(34px, 10vw, 40px); }
+    .sotto { margin-top: 6px; font-size: 15px; text-wrap: balance; }
+    .voce { min-height: 1.7em; }
+    .azioni { gap: 10px; }
+    .azioni .pieno, .azioni .bordo { padding-top: 10px; padding-bottom: 10px; }
+    .azioni .pieno b { font-size: 21px; }
+  }
+
+  @media (min-width: 900px) {
+    .apertura { grid-template-columns: 1fr 1fr; align-items: center; gap: 56px; margin-top: 34px; }
+    .scena { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+    .tavolo { --lato: 440px; }
+    .testo { align-self: end; }
+    .azioni { align-self: start; max-width: 440px; }
+    .voce { font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <header class="testata">
+    <div class="marchio">BluffDice</div>
+    <div class="attrezzi">
+      <button type="button" aria-label="Suoni accesi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+      </button>
+      <button type="button" aria-pressed="true">IT</button>
+      <button type="button" aria-pressed="false">EN</button>
+    </div>
+  </header>
+
+  <main class="apertura">
+    <div class="testo">
+      <h1>Tutti bluffano.<br>Tu a chi credi?</h1>
+      <p class="sotto">Il gioco dei dadi bugiardi. Gratis, senza registrazione.</p>
+    </div>
+
+    <div class="scena" aria-hidden="true">
+      <div class="tavolo" id="tavolo">
+        <div class="posto n" data-chi="bea"><div class="mano"></div><div class="coppa"></div></div>
+        <div class="posto e" data-chi="tino"><div class="mano"></div><div class="coppa"></div></div>
+        <div class="posto s" data-chi="tu"><div class="mano"></div><div class="coppa"></div></div>
+        <div class="posto o" data-chi="rocco"><div class="mano"></div><div class="coppa"></div></div>
+        <div class="centro">
+          <div class="puntata" id="puntata"><b></b><span>×</span></div>
+          <div class="grido" id="grido">Dubito!</div>
+          <div class="conto" id="conto"></div>
+        </div>
+      </div>
+      <p class="voce" id="voce"></p>
+    </div>
+
+    <div class="azioni">
+      <button type="button" class="bordo"><b>Mai giocato?</b><span>Impara in un minuto, giocando</span></button>
+      <button type="button" class="pieno"><b>Gioca subito</b><span>Contro tre bot, parti con un tocco</span></button>
+      <button type="button" class="bordo"><b>Crea la tua partita</b><span>Scegli regole, dadi e avversari</span></button>
+      <button type="button" class="bordo"><b>Gioca con gli amici</b><span>Apri un tavolo e manda il link</span></button>
+      <div class="piede">
+        <button type="button" class="filo">Ho un codice</button>
+        <button type="button" class="filo">Regole complete</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<nav class="cambio" aria-label="Bozze">
+  <a href="home-1.html" aria-current="page">1, Tavolo</a>
+  <a href="home-4.html">4, Tocca a te</a>
+  <a href="home-5.html">5, Zoom</a>
+</nav>
+
+<script src="scena.js"></script>
+<script>
+  const MANI = { tu: [5, 5, 2, 6], rocco: [5, 3, 6, 4], bea: [6, 2, 2, 5], tino: [3, 6, 2, 4] };
+  const tavolo = document.getElementById('tavolo');
+  const voce = document.getElementById('voce');
+  const puntata = document.getElementById('puntata');
+  const grido = document.getElementById('grido');
+  const conto = document.getElementById('conto');
+  const posto = chi => tavolo.querySelector(`[data-chi="${chi}"]`);
+
+  for (const chi in MANI) posto(chi).querySelector('.mano').innerHTML = MANI[chi].map(v => dado(v)).join('');
+  puntata.insertAdjacentHTML('beforeend', dado(5));
+  // l'ultima puntata, quella messa in dubbio, è sui 6: alla fine si contano i 6
+  const contati = [...tavolo.querySelectorAll('.mano .dado[data-v="6"]')];
+
+  function centro(el) { [puntata, grido, conto].forEach(x => x.classList.toggle('su', x === el)); }
+  function parla(chi) { tavolo.querySelectorAll('.posto').forEach(p => p.classList.toggle('parla', p.dataset.chi === chi)); }
+  function punta(chi, quanti, faccia, testo) {
+    parla(chi);
+    puntata.querySelector('b').textContent = quanti;
+    puntata.querySelector('.dado').outerHTML = dado(faccia);
+    centro(null);
+    void puntata.offsetWidth;
+    centro(puntata);
+    voce.textContent = testo;
+  }
+  function azzera() {
+    tavolo.classList.remove('scoperto', 'scuote');
+    tavolo.querySelectorAll('.sbircia, .parla').forEach(p => p.classList.remove('sbircia', 'parla'));
+    tavolo.querySelectorAll('.mano .dado').forEach(d => d.classList.remove('spento', 'contato', 'perso'));
+    centro(null);
+  }
+  function scopri() {
+    parla(null);
+    tavolo.classList.add('scoperto');
+    tavolo.querySelectorAll('.mano .dado:not([data-v="6"])').forEach(d => d.classList.add('spento'));
+  }
+  function conta(n) {
+    contati.forEach((d, i) => d.classList.toggle('contato', i === n - 1));
+    conto.textContent = n;
+    centro(conto);
+  }
+  function finale() {
+    contati.forEach(d => d.classList.remove('contato'));
+    posto('tino').querySelector('.dado').classList.add('perso');
+    voce.textContent = 'Solo quattro 6. Tino perde un dado.';
+  }
+
+  ciclo([
+    [0, () => { azzera(); void tavolo.offsetWidth; tavolo.classList.add('scuote'); voce.textContent = 'Ognuno scuote il suo bicchiere.'; }],
+    [1500, () => { posto('tu').classList.add('sbircia'); voce.textContent = 'Tu vedi solo i tuoi dadi.'; }],
+    [3100, () => punta('rocco', 2, 5, 'Rocco: «In tutto ci sono due 5».')],
+    [4700, () => punta('bea', 3, 4, 'Bea alza: «Tre 4».')],
+    [6300, () => punta('tino', 6, 6, 'Tino esagera: «Sei 6!»')],
+    [8000, () => { parla('tu'); centro(grido); voce.textContent = 'Tu non ci credi.'; }],
+    [9300, () => { scopri(); centro(null); voce.textContent = 'Si alzano i bicchieri e si conta.'; }],
+    [10100, () => conta(1)], [10550, () => conta(2)], [11000, () => conta(3)], [11450, () => conta(4)],
+    [12300, finale],
+  ], 15800, () => { azzera(); scopri(); conta(4); finale(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+/* base.css: stile comune delle proposte home-1/2/3 (direzione A «Pallini»). Solo bozze. */
+:root {
+  --melanzana: #21103A;
+  --melanzana-chiara: #2E1953;
+  --viola: #7A35F0;
+  --viola-scuro: #5B21C4;
+  --osso: #F6EEDF;
+  --cuoio: #D0803F;
+  --cuoio-scuro: #8A4E22;
+  --lilla: #BBA9DB;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--melanzana); color: var(--osso); overflow-x: hidden;
+  font-family: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif; font-size: 17px; line-height: 1.4;
+  font-variation-settings: "wdth" 100;
+}
+button { font: inherit; color: inherit; cursor: pointer; margin: 0; }
+p { margin: 0; }
+:focus-visible { outline: 3px solid var(--osso); outline-offset: 3px; }
+.pagina { max-width: 1080px; margin: 0 auto; padding: 14px 20px 110px; }
+
+/* testata */
+.testata { display: flex; align-items: center; justify-content: space-between; }
+.marchio { font-weight: 800; font-size: 21px; letter-spacing: -0.01em; font-variation-settings: "wdth" 85; }
+.attrezzi { display: flex; align-items: center; gap: 2px; }
+.attrezzi button { background: none; border: 0; padding: 8px 9px; border-radius: 10px; font-weight: 600; font-size: 15px; color: var(--lilla); }
+.attrezzi button[aria-pressed="true"] { color: var(--osso); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+.attrezzi svg { width: 22px; height: 22px; display: block; }
+
+/* titoli */
+h1 { margin: 0; font-weight: 800; line-height: .92; letter-spacing: -0.025em; font-variation-settings: "wdth" 75; font-size: clamp(40px, 11.6vw, 84px); }
+.sotto { margin-top: 10px; font-size: 17px; color: var(--lilla); max-width: 36ch; }
+
+/* dadi */
+.dado {
+  width: var(--d, 34px); aspect-ratio: 1; flex: none; border-radius: 22%; background: var(--osso); color: var(--melanzana);
+  display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: calc(var(--d, 34px) * .13);
+}
+.dado i { width: 66%; aspect-ratio: 1; border-radius: 50%; background: currentColor; place-self: center; }
+.dado i.jolly { width: 150%; border-radius: 0; background: var(--cuoio); clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+
+/* pulsanti */
+.pieno, .bordo {
+  display: block; width: 100%; text-align: left; border-radius: 18px; padding: 15px 18px; line-height: 1.2;
+  transition: transform .08s, box-shadow .08s;
+}
+.pieno { border: 0; background: var(--cuoio); color: var(--melanzana); box-shadow: 0 6px 0 var(--cuoio-scuro); }
+.pieno:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--cuoio-scuro); }
+.bordo { background: none; border: 2px solid rgba(246, 238, 223, .55); }
+.bordo:active { transform: scale(.98); }
+@media (hover: hover) { .bordo:hover { border-color: var(--osso); background: var(--melanzana-chiara); } }
+.pieno b, .bordo b { display: block; font-weight: 800; font-size: 20px; font-variation-settings: "wdth" 88; }
+.pieno span, .bordo span { display: block; margin-top: 3px; font-size: 15px; }
+.bordo span { color: var(--lilla); }
+.filo { background: none; border: 0; padding: 8px 2px; font-weight: 600; font-size: 16px; color: var(--osso); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1.5px; }
+
+/* la riga sotto la scenetta, che dice cosa sta succedendo */
+.voce { min-height: 2.6em; display: grid; place-items: center; text-align: center; font-weight: 600; font-size: 17px; line-height: 1.25; }
+
+/* movimento: poche durate e curve, sempre le stesse (bozze 4 e 5) */
+:root {
+  --t-veloce: 100ms; --t-normale: 200ms; --t-lento: 300ms; --t-scena: 400ms;
+  --e-base: cubic-bezier(.2, 0, 0, 1); --e-entra: cubic-bezier(0, 0, .2, 1); --e-esce: cubic-bezier(.4, 0, 1, 1);
+  --e-molla: cubic-bezier(.34, 1.56, .64, 1);
+}
+/* la scenetta finisce passando la parola al pulsante principale */
+.pieno.chiama { animation: chiama 1.3s var(--e-base) 2; }
+@keyframes chiama {
+  from { box-shadow: 0 6px 0 var(--cuoio-scuro), 0 0 0 0 rgba(246, 238, 223, .75); }
+  to { box-shadow: 0 6px 0 var(--cuoio-scuro), 0 0 0 16px rgba(246, 238, 223, 0); }
+}
+.voce .rivedi { margin-left: 10px; padding: 2px; font-size: 15px; color: var(--lilla); }
+.voce .rivedi[hidden] { display: none; }
+
+/* selettore delle bozze */
+.cambio { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 9; display: flex; gap: 2px; padding: 5px; border-radius: 99px; background: #0E061C; border: 1px solid var(--lilla); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.cambio a { color: var(--lilla); text-decoration: none; padding: 7px 13px; border-radius: 99px; }
+.cambio a[aria-current] { background: var(--osso); color: var(--melanzana); }
+
+/* sul telefono il selettore delle bozze sta in fondo alla pagina, così non copre i pulsanti */
+@media (max-width: 899px) {
+  .pagina { padding-bottom: 8px; }
+  .cambio { position: static; transform: none; width: max-content; max-width: calc(100% - 24px); margin: 28px auto 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
